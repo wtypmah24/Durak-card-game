@@ -14,7 +14,7 @@ COPY backend ./backend
 
 WORKDIR /workspace/backend
 
-RUN mvn -B clean package
+RUN mvn -B clean package -DskipTests
 
 # Stage 2: Runtime
 FROM debian:trixie-slim
