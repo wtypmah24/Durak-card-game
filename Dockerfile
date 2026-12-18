@@ -1,7 +1,13 @@
-# Stage 1: Build frontend + Spring Boot JAR
-FROM maven:3.9.9-eclipse-temurin-21 AS builder
+# Stage 1: Build
+FROM debian:trixie-slim AS builder
 
 WORKDIR /workspace
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       maven \
+       openjdk-21-jdk \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY frontend ./frontend
 COPY backend ./backend
@@ -10,7 +16,7 @@ WORKDIR /workspace/backend
 
 RUN mvn -B clean package
 
-# Stage 2: Production runtime
+# Stage 2: Runtime
 FROM debian:trixie-slim
 
 WORKDIR /app
