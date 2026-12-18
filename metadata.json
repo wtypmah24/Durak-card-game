@@ -1,0 +1,6 @@
+{
+  "name": "Durak Salon — Multiplayer Card Game",
+  "description": "Real-time multiplayer Throw-in and Transfer Durak card game with server-authoritative Java engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

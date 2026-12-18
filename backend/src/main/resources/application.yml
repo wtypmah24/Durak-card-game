@@ -1,0 +1,13 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: durak
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+durak:
+  bot-turn-delay-ms: ${DURAK_BOT_DELAY_MS:650}
+  allowed-origins: ${DURAK_ALLOWED_ORIGINS:*}
