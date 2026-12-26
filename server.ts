@@ -23,6 +23,7 @@ import type {
 } from './frontend/src/types/durak.ts';
 
 const SUITS: Suit[] = ['CLUBS', 'DIAMONDS', 'HEARTS', 'SPADES'];
+const API_BASE = `${import.meta.env.BASE_URL}api`;
 const SUIT_SYMBOLS: Record<Suit, string> = {
   CLUBS: '♣',
   DIAMONDS: '♦',

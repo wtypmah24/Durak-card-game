@@ -11,6 +11,8 @@ import com.example.durak.engine.model.TablePair;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class PlayerObservation {
@@ -63,14 +65,14 @@ public final class PlayerObservation {
         this.discardCount = discardCount;
         this.boutNumber = boutNumber;
         this.maxBoutCards = maxBoutCards;
-        this.hand = hand != null ? List.copyOf(hand) : List.of();
-        this.players = players != null ? List.copyOf(players) : List.of();
-        this.table = table != null ? List.copyOf(table) : List.of();
+        this.hand = hand != null ? Collections.unmodifiableList(new ArrayList<>(hand)) : Collections.emptyList();
+        this.players = players != null ? Collections.unmodifiableList(new ArrayList<>(players)) : Collections.emptyList();
+        this.table = table != null ? Collections.unmodifiableList(new ArrayList<>(table)) : Collections.emptyList();
         this.currentAttackerId = currentAttackerId;
         this.currentDefenderId = currentDefenderId;
         this.defenderTaking = defenderTaking;
-        this.legalActions = legalActions != null ? List.copyOf(legalActions) : List.of();
-        this.recentEvents = recentEvents != null ? List.copyOf(recentEvents) : List.of();
+        this.legalActions = legalActions != null ? Collections.unmodifiableList(new ArrayList<>(legalActions)) : Collections.emptyList();
+        this.recentEvents = recentEvents != null ? Collections.unmodifiableList(new ArrayList<>(recentEvents)) : Collections.emptyList();
         this.result = result;
     }
 

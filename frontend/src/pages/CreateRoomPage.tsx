@@ -145,7 +145,7 @@ export function CreateRoomPage({ busy, onBack, onCreateRoom }: CreateRoomPagePro
               checked={limitFirstBoutToFive}
               onChange={(e) => setLimitFirstBoutToFive(e.target.checked)}
             />
-            <span>Limit the opening bout to 5 attack cards (standard Russian parlor rule)</span>
+            <span>Limit the opening bout to 5 attack cards (standard East European parlor rule)</span>
           </label>
 
           {localError && <p className="form-error">{localError}</p>}

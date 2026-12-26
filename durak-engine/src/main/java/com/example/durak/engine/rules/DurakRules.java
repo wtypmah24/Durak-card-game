@@ -149,7 +149,7 @@ public final class DurakRules {
         List<PlayerHandState> players = state.getPlayers();
         int attackerPos = seatPositionOf(state, attackerId);
         if (attackerPos < 0) {
-            return List.of();
+            return Collections.emptyList();
         }
 
         List<PlayerId> eligible = new ArrayList<>();
@@ -210,11 +210,11 @@ public final class DurakRules {
 
     public static List<GameAction> computeLegalActions(GameState state, PlayerId playerId) {
         if (state.getPhase() == GamePhase.FINISHED) {
-            return List.of();
+            return Collections.emptyList();
         }
         PlayerHandState player = state.findPlayer(playerId).orElse(null);
         if (player == null || player.isFinished()) {
-            return List.of();
+            return Collections.emptyList();
         }
 
         List<GameAction> actions = new ArrayList<>();
@@ -258,7 +258,7 @@ public final class DurakRules {
         if (!isDefender) {
             List<PlayerId> eligible = getEligibleThrowInPlayers(state);
             if (!eligible.contains(playerId)) {
-                return List.of();
+                return Collections.emptyList();
             }
 
             if (state.getTable().size() < maxBoutCards) {

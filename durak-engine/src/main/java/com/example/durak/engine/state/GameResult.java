@@ -4,6 +4,8 @@ import com.example.durak.engine.model.PlayerId;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public final class GameResult {
@@ -23,7 +25,9 @@ public final class GameResult {
             @JsonProperty("summary") String summary) {
         this.finished = finished;
         this.draw = draw;
-        this.winnersOrder = winnersOrder != null ? List.copyOf(winnersOrder) : List.of();
+        this.winnersOrder = winnersOrder != null
+                ? Collections.unmodifiableList(new ArrayList<>(winnersOrder))
+                : Collections.emptyList();
         this.loserId = loserId;
         this.summary = summary;
     }

@@ -18,7 +18,7 @@ public final class Card implements Comparable<Card> {
             @JsonProperty("rank") Rank rank) {
         this.suit = Objects.requireNonNull(suit, "suit must not be null");
         this.rank = Objects.requireNonNull(rank, "rank must not be null");
-        this.id = (id == null || id.isBlank()) ? buildId(suit, rank) : id;
+        this.id = (id == null || id.trim().isEmpty()) ? buildId(suit, rank) : id;
     }
 
     public static Card of(Suit suit, Rank rank) {

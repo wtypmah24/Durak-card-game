@@ -9,10 +9,10 @@ RUN apt-get update \
        openjdk-21-jdk \
     && rm -rf /var/lib/apt/lists/*
 
+COPY pom.xml ./pom.xml
+COPY durak-engine ./durak-engine
 COPY frontend ./frontend
 COPY backend ./backend
-
-WORKDIR /workspace/backend
 
 RUN mvn -B clean package -DskipTests
 

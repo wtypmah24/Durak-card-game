@@ -7,7 +7,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.util.Objects;
 
-public record GameAction(ActionType type, Card card, Integer targetAttackIndex) {
+public final class GameAction {
+
+    private final ActionType type;
+    private final Card card;
+    private final Integer targetAttackIndex;
 
     @JsonCreator
     public GameAction(
@@ -17,6 +21,31 @@ public record GameAction(ActionType type, Card card, Integer targetAttackIndex) 
         this.type = Objects.requireNonNull(type, "type must not be null");
         this.card = card;
         this.targetAttackIndex = targetAttackIndex;
+    }
+
+    public ActionType getType() {
+        return type;
+    }
+
+    public Card getCard() {
+        return card;
+    }
+
+    public Integer getTargetAttackIndex() {
+        return targetAttackIndex;
+    }
+
+    // Legacy record-style accessors preserved for compatibility
+    public ActionType type() {
+        return type;
+    }
+
+    public Card card() {
+        return card;
+    }
+
+    public Integer targetAttackIndex() {
+        return targetAttackIndex;
     }
 
     public static GameAction attack(Card card) {
@@ -46,10 +75,15 @@ public record GameAction(ActionType type, Card card, Integer targetAttackIndex) 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof GameAction(ActionType type1, Card card1, Integer attackIndex))) return false;
-        return type == type1
-                && Objects.equals(card, card1)
-                && Objects.equals(targetAttackIndex, attackIndex);
+        if (!(o instanceof GameAction other)) return false;
+        return type == other.type
+                && Objects.equals(card, other.card)
+                && Objects.equals(targetAttackIndex, other.targetAttackIndex);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(type, card, targetAttackIndex);
     }
 
     @Override

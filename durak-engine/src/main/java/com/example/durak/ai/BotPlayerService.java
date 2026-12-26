@@ -9,12 +9,10 @@ import com.example.durak.engine.model.PlayerId;
 import com.example.durak.engine.model.Suit;
 import com.example.durak.engine.state.GameState;
 import com.example.durak.engine.state.PlayerHandState;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
-@Service
 public class BotPlayerService {
 
     private final DurakEngine engine;
@@ -33,7 +31,7 @@ public class BotPlayerService {
                 .filter(PlayerHandState::isBot)
                 .filter(p -> !p.isFinished())
                 .sorted((a, b) -> Integer.compare(priority(state, a.getPlayerId()), priority(state, b.getPlayerId())))
-                .toList();
+                .collect(Collectors.toList());
 
         for (PlayerHandState bot : orderedCandidates) {
             List<GameAction> legal = engine.getLegalActions(state, bot.getPlayerId());
@@ -60,18 +58,18 @@ public class BotPlayerService {
                 .filter(a -> a.type() == ActionType.TRANSFER)
                 .filter(a -> endgame || a.card().getSuit() != trump)
                 .sorted((a, b) -> a.card().compareWithTrump(b.card(), trump))
-                .toList();
+                .collect(Collectors.toList());
         if (!transfers.isEmpty()) {
-            return transfers.getFirst();
+            return transfers.get(0);
         }
 
         // 2. Attack or defend with lowest valid card (preferring non-trumps)
         List<GameAction> primary = legal.stream()
                 .filter(a -> a.type() == ActionType.ATTACK || a.type() == ActionType.DEFEND)
                 .sorted((a, b) -> a.card().compareWithTrump(b.card(), trump))
-                .toList();
+                .collect(Collectors.toList());
         if (!primary.isEmpty()) {
-            GameAction best = primary.getFirst();
+            GameAction best = primary.get(0);
             // If defending against a low card with a high trump early game, consider taking if hand is small
             if (best.type() == ActionType.DEFEND
                     && !endgame
@@ -97,9 +95,9 @@ public class BotPlayerService {
                     return endgame && c.getRank().getStrength() <= 10;
                 })
                 .sorted((a, b) -> a.card().compareWithTrump(b.card(), trump))
-                .toList();
+                .collect(Collectors.toList());
         if (!throwIns.isEmpty()) {
-            return throwIns.getFirst();
+            return throwIns.get(0);
         }
 
         // 4. Pass when allowed, otherwise take
@@ -108,9 +106,50 @@ public class BotPlayerService {
                 return a;
             }
         }
-        return legal.getFirst();
+        return legal.get(0);
     }
 
-    public record BotMove(PlayerId botId, GameAction action) {
+    public static final class BotMove {
+        private final PlayerId botId;
+        private final GameAction action;
+
+        public BotMove(PlayerId botId, GameAction action) {
+            this.botId = botId;
+            this.action = action;
+        }
+
+        public PlayerId getBotId() {
+            return botId;
+        }
+
+        public GameAction getAction() {
+            return action;
+        }
+
+        public PlayerId botId() {
+            return botId;
+        }
+
+        public GameAction action() {
+            return action;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (!(o instanceof BotMove other)) return false;
+            return java.util.Objects.equals(botId, other.botId)
+                    && java.util.Objects.equals(action, other.action);
+        }
+
+        @Override
+        public int hashCode() {
+            return java.util.Objects.hash(botId, action);
+        }
+
+        @Override
+        public String toString() {
+            return "BotMove[botId=" + botId + ", action=" + action + "]";
+        }
     }
 }

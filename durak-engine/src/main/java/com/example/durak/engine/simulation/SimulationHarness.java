@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 public final class SimulationHarness {
 
@@ -64,9 +65,9 @@ public final class SimulationHarness {
                         || a.type() == ActionType.DEFEND
                         || a.type() == ActionType.TRANSFER)
                 .sorted((a, b) -> a.card().compareWithTrump(b.card(), trump))
-                .toList();
+                .collect(Collectors.toList());
         if (!cardMoves.isEmpty()) {
-            return cardMoves.getFirst();
+            return cardMoves.get(0);
         }
 
         // Throw in only non-trumps when deck still has cards, or any card in endgame.
@@ -74,9 +75,9 @@ public final class SimulationHarness {
                 .filter(a -> a.type() == ActionType.THROW_IN)
                 .filter(a -> state.getDeck().isEmpty() || a.card().getSuit() != trump)
                 .sorted((a, b) -> a.card().compareWithTrump(b.card(), trump))
-                .toList();
+                .collect(Collectors.toList());
         if (!throwIns.isEmpty()) {
-            return throwIns.getFirst();
+            return throwIns.get(0);
         }
 
         for (GameAction action : legal) {
@@ -84,7 +85,7 @@ public final class SimulationHarness {
                 return action;
             }
         }
-        return legal.getFirst();
+        return legal.get(0);
     }
 
     public static void verifyCardConservation(GameState state) {

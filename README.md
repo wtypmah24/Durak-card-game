@@ -4,11 +4,13 @@ A full-stack, server-authoritative multiplayer Durak card game supporting **Thro
 
 ## Architecture
 
-There are two primary application projects packaged into a single Spring Boot executable server:
+There are three primary modules packaged into a single Spring Boot executable server (plus a shared pure-Java engine reused by Android):
 
+- **`durak-engine/`** — Java 17, framework-free pure Java, Jackson, JUnit 5.
+  - `com.example.durak.engine` & `com.example.durak.ai` — Standalone, Spring-independent Durak game engine (`DurakEngine`, `DurakRules`, `BotPlayerService`, `SimulationHarness`), supporting deterministic seeded games, replay from action history, JSON serialization, and hidden-information `PlayerObservation` projections.
 - **`backend/`** — Java 21, Spring Boot 3.4, Maven, Spring Web, Spring WebSocket, Jackson, JUnit 5.
-  - `com.example.durak.engine` — Standalone, Spring-independent Durak game engine (`DurakEngine`, `DurakRules`, `SimulationHarness`), supporting deterministic seeded games, replay from action history, JSON serialization, and hidden-information `PlayerObservation` projections.
-  - `com.example.durak.rooms` / `players` / `application` / `ai` — Room management behind a `RoomRepository` interface (currently `InMemoryRoomRepository` for zero-dependency setup), token-based player identity, reconnection handling, and heuristic bot turns.
+  - Depends on `com.example:durak-engine` and wires `DurakEngine` / `BotPlayerService` beans in `EngineConfiguration`.
+  - `com.example.durak.rooms` / `players` / `application` — Room management behind a `RoomRepository` interface (currently `InMemoryRoomRepository` for zero-dependency setup), token-based player identity, reconnection handling, and bot scheduling.
   - `com.example.durak.api` — REST endpoints (`/api/rooms/**`) and raw JSON WebSocket handler (`/ws/game`).
 - **`frontend/`** — React 19, TypeScript, Vite, and native CSS (`src/styles/durak.css`) with minimal dependencies (`react`, `react-dom`).
 - **`docker/` & `docker-compose.yml`** — Multi-stage Docker build executing the Maven + Vite build and running the single Spring Boot JAR.
@@ -20,31 +22,28 @@ There are two primary application projects packaged into a single Spring Boot ex
 Because both `package` and `spring-boot:run` execute `generate-resources` and `process-resources` automatically:
 
 ```bash
-cd backend
 mvn clean package
-java -jar target/durak.jar
+java -jar backend/target/durak.jar
 ```
 
 Or run directly via Maven:
 
 ```bash
-cd backend
-mvn spring-boot:run
+mvn install -DskipTests
+mvn -pl backend spring-boot:run
 ```
 
 Then open `http://localhost:8080/`.
 
-### Running Backend Tests
+### Running Backend & Engine Tests
 
 ```bash
-cd backend
 mvn test
 ```
 
 If you want to run only Java tests without rebuilding the frontend:
 
 ```bash
-cd backend
 mvn test -Dfrontend.skip=true
 ```
 

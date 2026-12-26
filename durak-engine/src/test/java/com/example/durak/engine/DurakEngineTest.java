@@ -25,6 +25,7 @@ import org.junit.jupiter.api.Test;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -36,13 +37,13 @@ class DurakEngineTest {
     @BeforeEach
     void setUp() {
         engine = new DurakEngine();
-        mapper = new ObjectMapper();
+        mapper = DurakEngine.createObjectMapper();
     }
 
     private List<PlayerSeat> seats(int count) {
         return java.util.stream.IntStream.range(0, count)
                 .mapToObj(i -> new PlayerSeat(PlayerId.of("p" + (i + 1)), "Player " + (i + 1), i, false))
-                .toList();
+                .collect(Collectors.toList());
     }
 
     @Test

@@ -18,16 +18,19 @@ import com.example.durak.engine.state.PlayerHandState;
 import com.example.durak.engine.state.PlayerObservation;
 import com.example.durak.engine.state.PublicPlayerView;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 public final class DurakEngine {
 
@@ -37,9 +40,14 @@ public final class DurakEngine {
     private final ObjectMapper objectMapper;
 
     public DurakEngine() {
-        this.objectMapper = new ObjectMapper()
+        this.objectMapper = createObjectMapper();
+    }
+
+    public static ObjectMapper createObjectMapper() {
+        return new ObjectMapper()
                 .registerModule(new JavaTimeModule())
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
+                .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
     }
 
     public GameState createGame(GameConfig config, List<PlayerSeat> seats, long seed) {
@@ -52,7 +60,7 @@ public final class DurakEngine {
 
         List<PlayerSeat> orderedSeats = seats.stream()
                 .sorted(Comparator.comparingInt(PlayerSeat::getSeatIndex))
-                .toList();
+                .collect(Collectors.toList());
 
         List<Card> deck = DurakRules.createShuffledDeck(config.getDeckSize(), seed);
         List<PlayerHandState> players = new ArrayList<>(orderedSeats.size());
@@ -150,12 +158,12 @@ public final class DurakEngine {
                         p.getFinishOrder(),
                         state.getPassedPlayers().contains(p.getPlayerId())
                 ))
-                .toList();
+                .collect(Collectors.toList());
 
         List<GameAction> legalActions = getLegalActions(state, playerId);
         List<GameEvent> events = state.getEventHistory();
         int fromIndex = Math.max(0, events.size() - RECENT_EVENTS_LIMIT);
-        List<GameEvent> recentEvents = List.copyOf(events.subList(fromIndex, events.size()));
+        List<GameEvent> recentEvents = Collections.unmodifiableList(new ArrayList<>(events.subList(fromIndex, events.size())));
 
         return new PlayerObservation(
                 playerId,
@@ -167,9 +175,9 @@ public final class DurakEngine {
                 state.getDiscardPile().size(),
                 state.getBoutNumber(),
                 DurakRules.computeMaxBoutCards(state),
-                List.copyOf(viewer.getHand()),
+                Collections.unmodifiableList(new ArrayList<>(viewer.getHand())),
                 publicPlayers,
-                List.copyOf(state.getTable()),
+                Collections.unmodifiableList(new ArrayList<>(state.getTable())),
                 state.getCurrentAttackerId(),
                 state.getCurrentDefenderId(),
                 state.isDefenderTaking(),
@@ -180,7 +188,7 @@ public final class DurakEngine {
     }
 
     public List<GameAction> getLegalActions(GameState state, PlayerId playerId) {
-        return List.copyOf(DurakRules.computeLegalActions(state, playerId));
+        return Collections.unmodifiableList(new ArrayList<>(DurakRules.computeLegalActions(state, playerId)));
     }
 
     public GameState applyAction(GameState currentState, PlayerId playerId, GameAction action) {
@@ -223,7 +231,7 @@ public final class DurakEngine {
         return new GameResult(
                 finished,
                 state.isDraw(),
-                List.copyOf(state.getWinnersOrder()),
+                Collections.unmodifiableList(new ArrayList<>(state.getWinnersOrder())),
                 state.getLoserId(),
                 summary
         );
